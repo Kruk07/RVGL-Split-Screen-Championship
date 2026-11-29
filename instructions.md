@@ -72,7 +72,7 @@ Mod działa w oparciu o ściśle zdefiniowane stany:
 
 ## 6. Znane ograniczenia i ryzyka techniczne
 * **Brak wsparcia dla sieciowego Multiplayer:** Modloader blokuje tryb sieciowy, dlatego mod działa wyłącznie lokalnie przy jednym komputerze.
-* **Zależność od adresów pamięci:** Funkcje odpowiedzialne za wymuszanie ładowania kolejnej mapy oraz odczyt tabeli końcowej muszą zostać precyzyjnie zmapowane pod kompilację `23.1030a1` zgodnie z dokumentacją `modloader_functions_documentation.txt`.
+* **Zależność od API Modloadera:** Mod wymaga RVGL Lua Modloader zgodnego z kompilacją `23.1030a1`.
 * **Przeładowywanie poziomów:** Wymuszenie zmiany mapy z poziomu skryptu powinno następować dopiero po pełnym zakończeniu procedury mety, aby uniknąć wycieków pamięci lub zawieszenia silnika RVGL.
 
 ---
@@ -81,4 +81,4 @@ Mod działa w oparciu o ściśle zdefiniowane stany:
 1. **Faza 1 (MVP – Rdzeń):** Odczyt pozycji graczy na mecie w trybie Split-Screen, zliczanie punktów w pamięci i wyświetlanie surowej tabeli tekstowej po wyścigu.
 2. **Faza 2 (Automatyzacja):** Dodanie automatycznego ładowania kolejnej trasy z zdefiniowanej na sztywno tablicy w kodzie.
 3. **Faza 3 (Zapis stanu):** Implementacja zapisu i odczytu pliku `save_state` na wypadek zamknięcia gry.
-4. **Faza 4 (Interfejs użytkownika):** Stworzenie menu konfiguracji pucharu w Frontendzie gry (z wykorzystaniem *Custom Gui Utility*) oraz dopracowanie oprawy graficznej tabeli wyników.
+4. **Faza 4 (Interfejs użytkownika):** Dopracowanie menu konfiguracji pucharu w Frontendzie gry oraz oprawy graficznej tabeli wyników.

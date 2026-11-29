@@ -3,34 +3,22 @@
 ## Wymagania
 
 - RVGL Build `23.1030a1` — wersja `win64`.
-- RVGL Lua Modloader zainstalowany jako podmiana `SDL2.dll`.
+- [RVGL Lua Modloader](https://www.revoltworld.net/dl/rvgl-lua-modloader/) zainstalowany przed modem.
 - Tryb Split-Screen RVGL.
 
-## Instalacja Modloadera
+## Wymagany Modloader
 
-Postępuj zgodnie z `HOW_TO_INSTALL_MODLOADER.txt`:
-
-1. Zamknij RVGL.
-2. Zrób kopię zapasową oryginalnego `SDL2.dll`.
-3. Zainstaluj Modloader zgodnie z instrukcją dostarczoną przez autora.
-4. Po uruchomieniu RVGL na ekranie powinien pojawić się komunikat braku lub liczby załadowanych skryptów.
+Pobierz Modloader ze strony [RVGL Lua Modloader na Re-Volt World](https://www.revoltworld.net/dl/rvgl-lua-modloader/) i zainstaluj go, postępując zgodnie z instrukcją dołączoną do jego pobrania. Modloader jest osobnym wymaganiem. Jego pliki nie są częścią tego repozytorium.
 
 ## Instalacja moda
 
-Skopiuj pliki projektu do katalogu instalacyjnego RVGL:
+Po zainstalowaniu Modloadera skopiuj skrypt do katalogu instalacyjnego RVGL:
 
 ```text
-mods/splitscreen_championship/main.lua
+main.lua
 ```
 
-oraz:
-
-```text
-mods/custom_gui_utility.lua
-mods/images/spruwire_white.png
-```
-
-`main.lua` może znajdować się bezpośrednio w folderze `mods/` albo w folderze `mods/splitscreen_championship/` zgodnie z aktualną wersją modu loadera. Najważniejsze jest, aby plik został widoczny przez skaner `.lua` podczas uruchamiania gry.
+Źródłowy plik `main.lua` znajduje się w `mods/splitscreen_championship/`. Umieść jego kopię bezpośrednio w folderze `mods/` gry, tak aby skaner Modloadera wykrył skrypt.
 
 ## Tryb deweloperski
 

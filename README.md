@@ -17,17 +17,16 @@ Modyfikacja Lua dla **RVGL 23.1030a1 (win64)**, która dodaje wieloetapowe mistr
 ## Wymagania
 
 - Re-Volt / RVGL Build `23.1030a1` w wersji `win64`.
-- RVGL Lua Modloader Xarca.
+- [RVGL Lua Modloader](https://www.revoltworld.net/dl/rvgl-lua-modloader/) zainstalowany przed modem.
 - Tryb Split-Screen.
 - Opcjonalnie `-dev` do przeładowania skryptów klawiszem `Ctrl + M`.
 
 ## Instalacja
 
-1. Zainstaluj zgodną wersję RVGL i zrób kopię zapasową `SDL2.dll`.
-2. Zainstaluj RVGL Lua Modloader zgodnie z plikiem `HOW_TO_INSTALL_MODLOADER.txt`.
-3. Skopiuj plik `mods/splitscreen_championship/main.lua` do folderu `mods/` gry RVGL.
-4. Skopiuj `custom_gui_utility.lua` oraz folder `images/` do folderu `mods/`.
-5. Uruchom RVGL. Modloader powinien wykryć co najmniej jeden skrypt Lua.
+1. Zainstaluj zgodną wersję RVGL.
+2. Pobierz i zainstaluj [RVGL Lua Modloader](https://www.revoltworld.net/dl/rvgl-lua-modloader/) zgodnie z instrukcją dostarczoną na stronie projektu. Modloader jest wymagany i musi działać przed instalacją tego moda.
+3. Skopiuj plik `main.lua` z `mods/splitscreen_championship/` bezpośrednio do folderu `mods/` gry RVGL.
+4. Uruchom RVGL i upewnij się, że Modloader załadował skrypt.
 
 Pełne instrukcje znajdują się w [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
@@ -45,22 +44,14 @@ Instrukcja sterowania i konfiguracji: [docs/USAGE.md](docs/USAGE.md).
 ## Struktura projektu
 
 ```text
-mods/
-  splitscreen_championship/
-    main.lua
-  custom_gui_utility.lua
-  images/
-    spruwire_white.png
-mods/documentation/
-  modloader_functions_documentation.txt
+mods/splitscreen_championship/
+  main.lua
 docs/
   INSTALLATION.md
   USAGE.md
 ```
 
-## Dokumentacja API
-
-Lista funkcji i callbacków Modloadera znajduje się w `mods/documentation/modloader_functions_documentation.txt`. Plik `instructions.md` opisuje wymagania projektu i architekturę docelową.
+Kod używa wyłącznie funkcji udostępnianych przez zainstalowany RVGL Lua Modloader; jego pliki i zasoby nie są dołączane do tego repozytorium.
 
 ## Ograniczenia
 

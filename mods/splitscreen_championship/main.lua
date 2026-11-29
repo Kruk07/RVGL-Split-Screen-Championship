@@ -1,7 +1,13 @@
 --@priority 0
---@require custom_gui_utility.lua
 
-local draw_panel = ml.get_shared_function("custom_gui_utility::draw_panel")
+local function draw_panel(x, y, w, h, r, g, b, a, thickness)
+    thickness = thickness or 1
+    ml.draw_rect(x, y, w, h, 12, 18, 28, a or 220)
+    ml.draw_rect(x, y, w, thickness * 3, r or 60, g or 170, b or 255, a or 255)
+    ml.draw_rect(x, y + h - thickness * 3, w, thickness * 3, r or 60, g or 170, b or 255, a or 255)
+    ml.draw_rect(x, y, thickness * 3, h, r or 60, g or 170, b or 255, a or 255)
+    ml.draw_rect(x + w - thickness * 3, y, thickness * 3, h, r or 60, g or 170, b or 255, a or 255)
+end
 
 -- Samodzielne definicje — nie zależą od innych plików Lua.
 SSC_Config = {
