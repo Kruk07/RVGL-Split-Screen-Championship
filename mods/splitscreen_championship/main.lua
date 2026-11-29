@@ -684,6 +684,8 @@ CH = {
     active=false,
     raceIndex=1,
     raceProcessed=false,
+    finishPending=false,
+    lastLapTimes={},
     postScreen=0,
     raceWasActive=false,
     players={},
@@ -697,6 +699,12 @@ local CH_pointSchemes = {
     {15,12,10,8,6,5,4,3,2,1,0,0},
     {10,8,6,5,4,3,2,1,0,0,0,0},
 }
+
+local function CH_pointsForRank(rank)
+    if type(rank) ~= "number" or rank < 1 or rank % 1 ~= 0 then return 0 end
+    local scheme = CH_pointSchemes[CH.points] or CH_pointSchemes[1]
+    return scheme[rank] or 0
+end
 
 local function CH_refreshTrackList()
     CH_trackList = {}
@@ -795,6 +803,8 @@ end
 local function CH_startRace()
     if CH.raceIndex>#CH.tracks then CH.postScreen=3; CH.active=false; return end
     CH.raceProcessed=false
+    CH.finishPending=false
+    CH.lastLapTimes={}
     local levelId=CH.tracks[CH.raceIndex]
     local playerCount=ml.get_racing_player_count() or 1
     if playerCount<1 then playerCount=1 elseif playerCount>4 then playerCount=4 end
@@ -813,19 +823,46 @@ local function CH_processFinish()
     CH.raceProcessed=true
     CH.raceResults={}
 
-    local scheme=CH_pointSchemes[CH.points]
     local count=ml.get_car_count() or 0
+    local finishers={}
+    for carId=0,count-1 do
+        local crossingTime=CH.lastLapTimes[carId]
+        if type(crossingTime)=="number" then
+            table.insert(finishers,{carId=carId,time=crossingTime})
+        end
+    end
+
+    local ranks={}
+    local rankSource="ranking_fallback"
+    if count>0 and #finishers==count then
+        table.sort(finishers,function(a,b)
+            if a.time~=b.time then return a.time<b.time end
+            local rankA=ml.get_car_ranking_position(a.carId) or count+1
+            local rankB=ml.get_car_ranking_position(b.carId) or count+1
+            if rankA~=rankB then return rankA<rankB end
+            return a.carId<b.carId
+        end)
+        for rank,finisher in ipairs(finishers) do ranks[finisher.carId]=rank end
+        rankSource="lap_crossing_time"
+    else
+        ml.log(string.format("[CH score] finish callbacks incomplete: captured=%d total=%d; using ranking API",#finishers,count))
+        for carId=0,count-1 do ranks[carId]=ml.get_car_ranking_position(carId) end
+    end
+
     for carId=0,count-1 do
         local controller=ml.get_car_controller(carId) or 0
         local human=false
         if controller>=1 and controller<=4 then human=true elseif CH.cpu and controller==5 then human=true end
         if human then
-            local rank=ml.get_car_ranking_position(carId)
-            if rank then
+            local rank=ranks[carId]
+            if type(rank)=="number" and rank>=1 and rank<=count and rank%1==0 then
                 local name
                 if controller>=1 and controller<=4 then name=CH.names[controller] else name=ml.get_car_name(carId) or ("CPU "..tostring(carId)) end
-                local points=scheme[rank] or 0
+                local points=CH_pointsForRank(rank)
+                ml.log(string.format("[CH score] car=%d controller=%d rank=%d source=%s scheme=%d award=%d",carId,controller,rank,rankSource,CH.points,points))
                 table.insert(CH.raceResults,{name=name,points=points,rank=rank})
+            else
+                ml.log(string.format("[CH score] ignored invalid rank: car=%d controller=%d rank=%s",carId,controller,tostring(rank)))
             end
         end
     end
@@ -860,23 +897,23 @@ local function CH_drawPostRace()
     if CH.postScreen==1 then
         CH_text(x+30,y+25,"WYNIKI WYSCIGU "..tostring(CH.raceIndex),255,220,80)
         CH_text(x+30,y+75,"GRACZ",180,210,255)
-        CH_text(x+470,y+75,"PUNKTY",180,210,255)
-        CH_text(x+610,y+75,"MIEJSCE",180,210,255)
+        CH_text(x+500,y+75,"PKT. RUNDY",180,210,255)
+        CH_text(x+730,y+75,"MIEJSCE",180,210,255)
         table.sort(CH.raceResults,function(a,b) return a.rank<b.rank end)
         for i,row in ipairs(CH.raceResults) do
             if i<=12 then
                 CH_text(x+30,y+115+(i-1)*34,row.name,255,255,255)
-                CH_text(x+470,y+115+(i-1)*34,tostring(row.points),255,255,255)
-                CH_text(x+610,y+115+(i-1)*34,tostring(row.rank),255,255,255)
+                CH_text(x+500,y+115+(i-1)*34,tostring(row.points),255,255,255)
+                CH_text(x+730,y+115+(i-1)*34,tostring(row.rank),255,255,255)
             end
         end
         CH_text(x+30,y+h-55,"Enter: klasyfikacja generalna",255,220,80)
     else
         CH_text(x+30,y+25,"KLASYFIKACJA GENERALNA",255,220,80)
         CH_text(x+30,y+75,"GRACZ",180,210,255)
-        CH_text(x+430,y+75,"PUNKTY",180,210,255)
-        CH_text(x+560,y+75,"WYGRANE",180,210,255)
-        CH_text(x+710,y+75,"OSTATNIE",180,210,255)
+        CH_text(x+430,y+75,"SUMA PKT.",180,210,255)
+        CH_text(x+590,y+75,"WYGRANE",180,210,255)
+        CH_text(x+755,y+75,"OSTATNIE",180,210,255)
         table.sort(CH.players,function(a,b)
             if a.points~=b.points then return a.points>b.points end
             if a.wins~=b.wins then return a.wins>b.wins end
@@ -886,8 +923,8 @@ local function CH_drawPostRace()
             if i<=12 then
                 CH_text(x+30,y+115+(i-1)*34,row.name,255,255,255)
                 CH_text(x+430,y+115+(i-1)*34,tostring(row.points),255,255,255)
-                CH_text(x+560,y+115+(i-1)*34,tostring(row.wins),255,255,255)
-                CH_text(x+710,y+115+(i-1)*34,tostring(row.lastPlace),255,255,255)
+                CH_text(x+590,y+115+(i-1)*34,tostring(row.wins),255,255,255)
+                CH_text(x+755,y+115+(i-1)*34,tostring(row.lastPlace),255,255,255)
             end
         end
         CH_text(x+30,y+h-55,CH.raceIndex<#CH.tracks and "Enter: następny wyścig" or "Enter: zobacz wyniki końcowe",255,220,80)
@@ -901,7 +938,21 @@ function init()
 end
 
 function on_race_start()
-    if CH.active then CH.raceProcessed=false; CH.postScreen=0; CH.raceWasActive=true end
+    if CH.active then
+        CH.raceProcessed=false
+        CH.finishPending=false
+        CH.lastLapTimes={}
+        CH.postScreen=0
+        CH.raceWasActive=true
+    end
+end
+
+function on_car_lap_complete(carId,newLap)
+    if not CH.active or type(newLap)~="number" then return end
+    CH.lastLapTimes[carId]=ml.time_now()
+    if newLap>=CH.laps then
+        ml.log(string.format("[CH lap] car=%d newLap=%d targetLaps=%d crossing=%.3f",carId,newLap,CH.laps,CH.lastLapTimes[carId]))
+    end
 end
 
 function update(dt)
@@ -911,10 +962,22 @@ function update(dt)
 
     if CH.active and ml.is_in_race() then
         CH.raceWasActive=true
-        if ml.is_race_finished(true) then CH_processFinish() end
+        if ml.is_race_finished(true) and not CH.raceProcessed and not CH.finishPending then
+            CH.finishPending=true
+            ml.set_timeout(500,function()
+                if CH.active and not CH.raceProcessed then CH_processFinish() end
+                CH.finishPending=false
+            end)
+        end
     elseif CH.active and CH.raceWasActive and not ml.is_in_race() then
         CH.raceWasActive=false
-        CH_processFinish()
+        if not CH.raceProcessed and not CH.finishPending then
+            CH.finishPending=true
+            ml.set_timeout(250,function()
+                if CH.active and not CH.raceProcessed then CH_processFinish() end
+                CH.finishPending=false
+            end)
+        end
     end
 end
 
